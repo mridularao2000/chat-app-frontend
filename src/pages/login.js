@@ -12,11 +12,13 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { usePageContext } from './context/PageContext';
 
 const theme = createTheme();
 
 const LogIn = () => {
-  const handleSubmit = (event) => {
+  const { handleSubmit } = usePageContext();
+  const submitLoginForm = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
 
@@ -27,7 +29,7 @@ const LogIn = () => {
     };
 
     console.log(formValues);
-    //TODO: handle login logic here
+    handleSubmit(formValues); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
   };
 
   return (
@@ -47,7 +49,7 @@ const LogIn = () => {
           <Typography component="h1" variant="h5">
             Sign in
           </Typography>
-          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
+          <Box component="form" onSubmit={submitLoginForm} noValidate sx={{ mt: 1 }}>
             <TextField
               margin="normal"
               required
