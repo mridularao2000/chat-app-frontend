@@ -12,17 +12,30 @@ import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { useAppContext } from './context/AppContext';
-import { useNavigate } from 'react-router-dom';
+import { registerUser } from '@/services/authService';
 
 const SignUpPage = () => {
-  const navigate  = useNavigate();
-  const { handleSubmit, user } = useAppContext();
-  const submitDetails = (e) => {
-    handleSubmit(e); //todo: handle page redirection after this
-    if(!user) { //todo: check if this is an empty object
-      navigate('/chats');
+  const { openChatsPage, openLoginPage } = useAppContext();
+  const submitSignupForm = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+
+    const formValues = {
+      firstName: data.get('firstName'),
+      lastName: data.get('lastName'),
+      email: data.get('email'),
+      password: data.get('password'),
+      remember: data.get('remember') === 'on',
+    };
+
+    console.log(formValues);
+    const { userData, error } = registerUser(formValues); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
+    if(userData) {
+      openChatsPage(userData);
+    } else if(error) {
+      //TODO: login failed error alert
     }
-  }
+  };
 
   return (
     <ThemeProvider theme={theme}>
@@ -41,7 +54,7 @@ const SignUpPage = () => {
           <Typography component="h1" variant="h5">
             Sign Up
           </Typography>
-          <Box component="form" noValidate onSubmit={submitDetails} sx={{ mt: 3 }}>
+          <Box component="form" noValidate onSubmit={submitSignupForm} sx={{ mt: 3 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
                 <TextField
@@ -91,9 +104,9 @@ const SignUpPage = () => {
             </Button>
             <Grid container justifyContent="flex-end">
               <Grid item>
-                <Link href="/signin" variant="body2">
-                  Already have an account? Sign in
-                </Link>
+                <Button onClick={openLoginPage} variant="body2">
+                  Already have an account? Log in
+                </Button>
               </Grid>
             </Grid>
           </Box>

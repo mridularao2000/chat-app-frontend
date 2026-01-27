@@ -1,6 +1,5 @@
 import axios from 'axios';
-import { HEADERS } from '../commons/constants';
-import { serviceConfig } from '../services/serviceConfig';
+// import { HEADERS } from '../commons/constants';
 
 const isUnauthorized = (res) => {
   return res.toJSON().status === 401;
@@ -16,13 +15,14 @@ const serializeHeaders = (headers) => {
 
 const makeCall = async (method, options) => {
   const { headers, ...otherOptions } = options;
-  const allHeaders = {
-    ...serializeHeaders(serviceConfig.commonHeaders),
-    ...headers,
-  };
-  if (!allHeaders[HEADERS.SESSION_ID]) {
-    return { success: false, error: { message: 'Unauthorized' } };
-  }
+  // const allHeaders = {
+  //   // ...serializeHeaders(serviceConfig.commonHeaders),
+  //   ...headers,
+  // };
+  //QUES: how to make sure that the user is authenticated?
+  // if (!allHeaders[HEADERS.SESSION_ID]) {
+  //   return { success: false, error: { message: 'Unauthorized' } };
+  // }
   try {
     const {
       status,
@@ -30,7 +30,7 @@ const makeCall = async (method, options) => {
       headers: responseHeaders,
     } = await axios({
       method,
-      headers: allHeaders,
+      headers,
       ...otherOptions,
     });
     return { success: status >= 200 && status <= 399, data, responseHeaders };

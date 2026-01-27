@@ -16,13 +16,17 @@ const useAppHook = ({ socket }) => {
     setCurrentPage(pages.CHATS);
   }
 
+  const openLoginPage = () => {
+    setCurrentPage(pages.LOGIN);
+  }
+
   useEffect(() => {
     const fetchUser = async () => {
       const { data, error } = await checkUserAuth();
       if (data) {
         //TODO: check if this also covers the 14 day period
         setUser(data.user);
-        openChatsPage(); //this time and when the user logs in and is authenticated we direct to chat page
+        openChatsPage(data.user); //this time and when the user logs in and is authenticated we direct to chat page
       } else if (error) {
         setCurrentPage(pages.LOGIN); //note: redirecting to Login page since no user authenticated
       }
@@ -30,10 +34,12 @@ const useAppHook = ({ socket }) => {
     fetchUser();
   }, []);
   return {
+    socket,
     user,
     setUser,
     currentPage,
-    openChatsPage
+    openChatsPage,
+    openLoginPage
   }
 }
 

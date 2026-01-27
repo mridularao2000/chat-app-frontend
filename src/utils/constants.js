@@ -3,3 +3,7 @@ export const pages = {
     SIGNUP: 'signUpPage',
     CHATS: 'channelPage'
 }
+
+export const HEADERS = {
+    
+}

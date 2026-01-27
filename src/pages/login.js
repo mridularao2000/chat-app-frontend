@@ -13,11 +13,14 @@ import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { usePageContext } from './context/PageContext';
+import { useAppContext } from './context/AppContext';
+import { registerUser } from '@/services/authService';
 
 const theme = createTheme();
 
+//NOTE: only xyz-service functions to be called here, no api calls or event calls to be handled in pages
 const LogIn = () => {
-  const { handleSubmit } = usePageContext();
+  const { openChatsPage } = useAppContext();
   const submitLoginForm = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -29,7 +32,12 @@ const LogIn = () => {
     };
 
     console.log(formValues);
-    handleSubmit(formValues); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
+    const { userData, error } = registerUser(formValues); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
+    if(userData) {
+      openChatsPage(userData);
+    } else if(error) {
+      //TODO: login failed error alert
+    }
   };
 
   return (

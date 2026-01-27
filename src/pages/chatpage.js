@@ -1,5 +1,5 @@
 // ChatPage.js
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Typography,
@@ -15,6 +15,9 @@ import {
   Paper,
   Divider,
 } from '@mui/material';
+import { useAppContext } from './context/AppContext';
+import { createNewMessage, getAllMessages } from '@/services/messageService';
+import { useModalContext } from './context/ModalContext';
 // import SendIcon from '@mui/icons-material/Send';
 
 const dummyChannels = ['general', 'random', 'tech'];
@@ -22,12 +25,29 @@ const dummyMessages = [
   { id: 1, user: 'Alice', text: 'Hey there!', avatar: '', time: '10:00 AM' },
   { id: 2, user: 'Bob', text: 'Hello!', avatar: '', time: '10:01 AM' },
 ];
-
+//NOTE: only xyz-service functions to be called here, no api calls or event calls to be handled in pages
+//DEBUG: is this getting updated when we add a new channel?
 const ChatPage = () => {
-  const [selectedChannel, setSelectedChannel] = useState('general');
-  const [messages, setMessages] = useState(dummyMessages);
+  const [selectedChannel, setSelectedChannel] = useState({});
+  const [messages, setMessages] = useState([]);
   const [messageInput, setMessageInput] = useState('');
-  const { userData } = AppConte
+  const { user, socket } = useAppContext();
+  const { setModalConfig } = useModalContext()
+  const { name: userName, _id: userId, channelIds } = user; //[{_id: id, channelName: ActualName}, {_id2, channelName2}, ...] = channelIds
+  useEffect(() => {
+    const fetchAllMessages = async () => {
+      if (selectedChannel._id) {
+        const { data, error } = await getAllMessages(selectedChannel._id); //TODO: all the apis are async-await
+        if (data) {
+          setMessages(data);
+          socket.emit('current-channel', selectedChannel._id);
+        } else {
+          console.log("Failed to get messages==>", error);
+        }
+      }
+    }
+    fetchAllMessages();
+  }, [selectedChannel])
 
   const handleSendMessage = (e) => {
     e.preventDefault();
@@ -41,9 +61,21 @@ const ChatPage = () => {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages([...messages, newMessage]);
+    setMessages([...messages, newMessage]); //note: this handles display, need to call the event here
     setMessageInput('');
+    const { messageData, error } = createNewMessage(socket, { userId, messageInput, selectedChannel });
+    if (error) {
+      //TODO: show an alert on the message that it didn't get sent
+    }
   };
+
+  const createNewGroup = () => {
+    setModalConfig({
+      display: true,
+      component: CreateChatModal,
+      props: {},
+    })
+  }
 
   return (
     <Box display="flex" height="100vh">
@@ -51,17 +83,22 @@ const ChatPage = () => {
       <Box width={250} bgcolor="grey.100" p={2} borderRight="1px solid #ddd">
         <Typography variant="h6" mb={2}>Channels</Typography>
         <List>
-          {dummyChannels.map(channel => (
+          {channelIds.map(channel => (
             <ListItem
               button
-              key={channel}
-              selected={channel === selectedChannel}
+              key={channel._id}
+              selected={channel._id === selectedChannel._id} //QUES: what's going on here?
               onClick={() => setSelectedChannel(channel)}
             >
               <ListItemText primary={`# ${channel}`} />
             </ListItem>
           ))}
         </List>
+        <Box display="flex" alignItems="center" onSubmit={createNewGroup} bgcolor="transparent">
+          <IconButton type="submit" sx={{ ml: 1 }} color="primary">
+            +
+          </IconButton>
+        </Box>
       </Box>
 
       {/* Main Chat Area */}
@@ -109,7 +146,7 @@ const ChatPage = () => {
             size="small"
           />
           <IconButton type="submit" sx={{ ml: 1 }} color="primary">
-            {/* <SendIcon /> */}
+            send
           </IconButton>
         </Box>
       </Box>

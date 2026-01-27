@@ -1,9 +1,6 @@
+
 import apiConfig from '@/apiConfig/config';
 import { httpService } from '@/httpService/httpService';
-import React, { useEffect } from 'react';
-
-//TODO: register an api here to call /session-data to authenticate user 
-    //todo: create httpService
 
 //QUES: when to do this???
 // function MyComponent() {
@@ -19,13 +16,25 @@ import React, { useEffect } from 'react';
 
 //     // ... rest of your component logic and event handling
 // }
+const registerUser = (formValues) => {
+    socket.emit('register', formValues, (response) => {
+        if(response.error) {
+            const error = response.error
+            return { success: false, error }
+        } else {
+            const data = response.data
+            return { success: true, data }
+        }
+    });
+}
+
 const checkUserAuth = async () => {
     const URL = apiConfig.auth.getUserAuth();
-    // const body = { ...reqBody, ...serviceConfig.getZoneInfo() };
     const { success, data, error = {} } = await httpService.get(URL);
     return success ? { data } : { error };
-  };
-
+};
+//todo: create api to log out 
 export {
-    checkUserAuth
+    checkUserAuth,
+    registerUser
 }
