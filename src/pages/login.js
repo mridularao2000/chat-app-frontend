@@ -19,8 +19,8 @@ import { registerUser } from '@/services/authService';
 const theme = createTheme();
 
 //NOTE: only xyz-service functions to be called here, no api calls or event calls to be handled in pages
-const LogIn = () => {
-  const { openChatsPage } = useAppContext();
+const Login = () => {
+  const { openChatsPage, socket } = useAppContext();
   const submitLoginForm = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -28,16 +28,16 @@ const LogIn = () => {
     const formValues = {
       email: data.get('email'),
       password: data.get('password'),
-      remember: data.get('remember') === 'on',
     };
 
-    console.log(formValues);
-    const { userData, error } = registerUser(formValues); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
-    if(userData) {
-      openChatsPage(userData);
-    } else if(error) {
+    console.log("formValues------>",formValues);
+    const response = registerUser(formValues, socket); //todo: based on this, userData -> redirect to channels page -> how to handle this? -> change currentPage to channel page
+    console.log("response------>",response);
+    // if(userData) {
+      // openChatsPage(userData);
+    // } else if(error) {
       //TODO: login failed error alert
-    }
+    // }
   };
 
   return (
@@ -78,10 +78,6 @@ const LogIn = () => {
               id="password"
               autoComplete="current-password"
             />
-            <FormControlLabel
-              control={<Checkbox name="remember" color="primary" />}
-              label="Remember me"
-            />
             <Button
               type="submit"
               fullWidth
@@ -109,4 +105,4 @@ const LogIn = () => {
   );
 }
 
-export default LogIn
+export default Login

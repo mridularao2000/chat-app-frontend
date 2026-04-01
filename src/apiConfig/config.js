@@ -1,7 +1,7 @@
 //DEBUG:
 // - get baseURL from process.env based on environment
 // - channel route is registered as auth, how do you call the apis from express?
-const baseURL = 'http://localhost:3000';
+const baseURL = 'http://localhost:3001';
 // const baseURL = process.env.LOCAL_BASE_URL
 const apiConfig = {
     auth: {

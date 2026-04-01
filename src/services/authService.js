@@ -16,7 +16,7 @@ import { httpService } from '@/httpService/httpService';
 
 //     // ... rest of your component logic and event handling
 // }
-const registerUser = (formValues) => {
+const registerUser = (formValues, socket) => {
     socket.emit('register', formValues, (response) => {
         if(response.error) {
             const error = response.error
@@ -31,6 +31,7 @@ const registerUser = (formValues) => {
 const checkUserAuth = async () => {
     const URL = apiConfig.auth.getUserAuth();
     const { success, data, error = {} } = await httpService.get(URL);
+    console.log("success:", success, "data:", data, "error:", error);
     return success ? { data } : { error };
 };
 //todo: create api to log out 

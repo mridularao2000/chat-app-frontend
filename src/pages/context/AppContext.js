@@ -10,14 +10,16 @@ const useAppHook = ({ socket }) => {
     pageProps: {}
   });
 
+  console.log("currentPage====>", currentPage);
+
   //QUES: will the setUser thing reset the value of currentPage? -> useState sets independently, setting multiple states together bunches states together, thus the whole page refreshes when all the states are set once.
   const openChatsPage = (userData) => {
     setUser(userData);
-    setCurrentPage(pages.CHATS);
+    setCurrentPage({ pageName: pages.CHATS, pageProps: {} });
   }
 
   const openLoginPage = () => {
-    setCurrentPage(pages.LOGIN);
+    setCurrentPage({ pageName: pages.LOGIN, pageProps: {} });
   }
 
   useEffect(() => {
@@ -28,7 +30,8 @@ const useAppHook = ({ socket }) => {
         setUser(data.user);
         openChatsPage(data.user); //this time and when the user logs in and is authenticated we direct to chat page
       } else if (error) {
-        setCurrentPage(pages.LOGIN); //note: redirecting to Login page since no user authenticated
+        setCurrentPage({ pageName: pages.LOGIN, pageProps: {} }); //note: redirecting to Login page since no user authenticated
+        //TODO: THIS SHOULD SET pageName AS pages.LOGIN and pageProps as {}
       }
     }
     fetchUser();

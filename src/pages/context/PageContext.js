@@ -2,7 +2,7 @@
 
 
 // import React, { useEffect } from 'react';
-// import LogIn from '../login';
+// import Login from '../login';
 // import SignUpPage from '../signup';
 // import ChatPage from '../chatpage';
 // import { createContext } from '@/utils/context';

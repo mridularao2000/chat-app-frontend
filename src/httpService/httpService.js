@@ -35,6 +35,7 @@ const makeCall = async (method, options) => {
     });
     return { success: status >= 200 && status <= 399, data, responseHeaders };
   } catch (error) {
+    console.log("HTTP Service Error:", error);
     if (isUnauthorized(error)) {
       //TODO: do something on unauthorised session
     }

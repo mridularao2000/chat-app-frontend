@@ -1,5 +1,5 @@
 export const pages = {
-    LOGIN: 'logInPage',
+    LOGIN: 'loginPage',
     SIGNUP: 'signUpPage',
     CHATS: 'channelPage'
 }
